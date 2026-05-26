@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier Avalon | Camelune Pastries</title>
+    <style>
+        /* --- BRAND DESIGN SYSTEM & COLOR PALETTES --- */
+        :root {
+            --bg-dark: #12161a;
+            --bg-card: #1a2126;
+            --text-light: #f5f7fa;
+            --text-muted: #a0aec0;
+            --border-color: #2d3748;
+            
+            /* Packaging Match Palettes */
+            --palette-teal: #a2d2c8;
+            --palette-plum: #4a2840;
+            --palette-pink: #fbc4c3;
+            
+            /* Text Accent Colors based on packaging */
+            --accent-teal: #519f90;
+            --accent-plum: #883a6f;
+            --accent-pink: #e28a88;
+        }
+
+        /* --- GLOBAL GRAPHIC ARCHITECTURE --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Gothic-esque Typographic Headers */
+        h1, h2, h3, .brand-logo {
+            font-family: 'Georgia', serif;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* --- NAVIGATION INTERFACE --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: rgba(18, 22, 26, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            border: 1px solid transparent;
+            padding: 0.2rem 0.5rem;
+            transition: border-color 0.3s;
+        }
+
+        .brand-logo:hover {
+            border-color: var(--palette-teal);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav ul li {
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        nav ul li:hover, nav ul li.active {
+            color: var(--palette-teal);
+        }
+
+        /* --- VIEWPORT ROUTING STRUCTURE --- */
+        .page-view {
+            display: none;
+            padding-top: 5rem; /* Account for fixed header */
+            min-height: 100vh;
+        }
+
+        .page-view.active {
+            display: block;
+        }
+
+        /* --- LANDING PAGE STYLING --- */
+        /* Hero Blueprint */
+        .hero-section {
+            position: relative;
+            height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 2rem;
+            background: linear-gradient(rgba(18, 22, 26, 0.4), rgba(18, 22, 26, 0.9)), 
+                        url('https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=1920') no-repeat center center/cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero-content {
+            max-width: 800px;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background-color: transparent;
+            color: var(--text-light);
+            border: 2px solid var(--palette-teal);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            background-color: var(--palette-teal);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px rgba(162, 210, 200, 0.4);
+        }
+
+        /* Trilogy Highlight Component */
+        .trilogy-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .flavor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .flavor-card {
+            background-color: var(--bg-card);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .flavor-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .flavor-card.teal-card { border-top: 5px solid var(--accent-teal); }
+        .flavor-card.plum-card { border-top: 5px solid var(--accent-plum); }
+        .flavor-card.pink-card { border-top: 5px solid var(--accent-pink); }
+
+        .flavor-card.teal-card:hover { border-color: var(--accent-teal); }
+        .flavor-card.plum-card:hover { border-color: var(--accent-plum); }
+        .flavor-card.pink-card:hover { border-color: var(--accent-pink); }
+
+        .card-badge {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        .teal-card .card-badge { color: var(--accent-teal); }
+        .plum-card .card-badge { color: var(--accent-plum); }
+        .pink-card .card-badge { color: var(--accent-pink); }
+
+        .flavor-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .flavor-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        /* --- PRODUCT PAGE STYLING --- */
+        .product-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        /* Interactive Master-Detail Toggle Box */
+        .flavor-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .switch-btn {
+            padding: 0.6rem 1.5rem;
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .switch-btn.active[data-flavor="teal"] { background-color: var(--accent-teal); color: var(--bg-dark); border-color: var(--accent-teal); }
+        .switch-btn.active[data-flavor="plum"] { background-color: var(--accent-plum); color: var(--text-light); border-color: var(--accent-plum); }
+        .switch-btn.active[data-flavor="pink"] { background-color: var(--accent-pink); color: var(--bg-dark); border-color: var(--accent-pink); }
+
+        /* Core Showcase Layout */
+        .product-showcase {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: start;
+        }
+
+        @media (max-width: 850px) {
+            .product-showcase {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+        }
+
+        /* Image Display Mechanics */
+        .product-image-frame {
+            position: relative;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            border-radius: 4px;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            overflow: hidden;
+        }
+
+        /* Fallback Box Art Design mimicking image layout */
+        .mock-box-art {
+            width: 80%;
+            height: 460px;
+            border-radius: 2px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            transition: all 0.5s ease;
+            color: #12161a;
+        }
+
+        .mock-box-art h2 { font-size: 2.2rem; }
+        .mock-box-art .croissant-icon { font-size: 4rem; opacity: 0.85; }
+        .mock-box-art .box-footer { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+
+        /* Context Specific Artwork Renders */
+        .image-context-teal { background-color: var(--palette-teal); color: #1e3a34; }
+        .image-context-plum { background-color: var(--palette-plum); color: var(--palette-pink); }
+        .image-context-pink { background-color: var(--palette-pink); color: #4a2840; }
+
+        /* Typography & Data Breakdowns */
+        .product-details h2 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s;
+        }
+        
+        .product-details .product-tagline {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .product-details .backstory-box {
+            background-color: rgba(26, 33, 38, 0.5);
+            border-left: 3px solid var(--border-color);
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        /* Specifications Accordion */
+        .spec-accordion {
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .accordion-item {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .accordion-trigger {
+            width: 100%;
+            padding: 1rem 0;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            text-align: left;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion-trigger::after {
+            content: '+';
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .accordion-item.open .accordion-trigger::after {
+            content: '−';
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .accordion-content p {
+            padding-bottom: 1rem;
+        }
+
+        /* --- FOOTER REGION --- */
+        footer {
+            background-color: #0b0d10;
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 5rem;
+        }
+
+        footer p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        footer .tags {
+            color: var(--palette-teal);
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* --- ANIMATION ENGINE --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <div class="brand-logo" onclick="switchPage('landing')">Atelier Avalon</div>
+            <nav>
+                <ul>
+                    <li id="nav-landing" class="active" onclick="switchPage('landing')">Home</li>
+                    <li id="nav-product" onclick="switchPage('product')">Our Camelunes</li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="view-landing" class="page-view active">
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1>Step into the Magic of Atelier Avalon</h1>
+                <p>Indulge in a breakfast experience born from the mystical blending of ancient Camelot craftsmanship and modern French luxury.</p>
+                <button class="cta-button" onclick="navigateToProduct('teal')">Explore The Collection</button>
+            </div>
+        </section>
+
+        <section class="trilogy-section">
+            <div class="section-header">
+                <h2>The Pastry Trilogy</h2>
+                <p>Melding artisanal technique with trend-driven flavors, each pastry features perfect golden lamination and a rich, decadent cream center.</p>
+            </div>
+            
+            <div class="flavor-grid">
+                <div class="flavor-card teal-card" onclick="navigateToProduct('teal')">
+                    <div>
+                        <div class="card-badge">Flagship Hero</div>
+                        <h3>Pistache Crème</h3>
+                        <p>A vibrant, visually distinctive pastry filled with a luxurious cream made from exquisite Sicilian pistachios.</p>
+                    </div>
+                    <span class="cta-button" style="padding:0.5rem; font-size:0.8rem;">View Details</span>
+                </div>
+
+                <div class="flavor-card plum-card" onclick="navigateToProduct('plum')">
+                    <div>
+                        <div class="card-badge">Mainstream Classic</div>
+                        <h3>Chocolat Noir</h3>
+                        <p>A rich, classic French-style Pain au Chocolat modernized with a velvety dark chocolate filling and a sophisticated pinch of sea salt.</p>
+                    </div>
+                    <span class="cta-button" style="padding:0.5rem; font-size:0.8rem;">View Details</span>
+                </div>
+
+                <div class="flavor-card pink-card" onclick="navigateToProduct('pink')">
+                    <div>
+                        <div class="card-badge">Limited Edition</div>
+                        <h3>Matcha Lune</h3>
+                        <p>A striking, limited-edition creation featuring an earthy matcha cream filling, adorned with a delicate white chocolate drizzle.</p>
+                    </div>
+                    <span class="cta-button" style="padding:0.5rem; font-size:0.8rem;">View Details</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <main id="view-product" class="page-view">
+        <div class="product-container">
+            
+            <div class="flavor-switcher">
+                <button class="switch-btn active" data-flavor="teal" onclick="updateProductState('teal')">Pistache Crème</button>
+                <button class="switch-btn" data-flavor="plum" onclick="updateProductState('plum')">Chocolat Noir</button>
+                <button class="switch-btn" data-flavor="pink" onclick="updateProductState('pink')">Matcha Lune</button>
+            </div>
+
+            <div class="product-showcase">
+                
+                <div class="product-image-frame">
+                    <div id="box-artwork" class="mock-box-art image-context-teal">
+                        <div style="width: 100%;">
+                            <p style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.2em; margin-bottom: 0.5rem;">Atelier Avalon</p>
+                            <h2 id="box-title">Camelune Pistache Crème</h2>
+                        </div>
+                        <div class="croissant-icon">🥐</div>
+                        <div id="box-desc" style="font-size: 0.9rem; max-width: 80%; line-height: 1.4;">Plant-Powered Croissant with Pistachio Cream</div>
+                        <div class="box-footer">Limited Edition - Collect All Boxes</div>
+                    </div>
+                </div>
+
+                <div class="product-details">
+                    <h2 id="product-name">Camelune Pistache Crème</h2>
+                    <div id="product-tagline" class="product-tagline">Plant-Powered Croissant with Pistachio Cream</div>
+                    
+                    <div id="product-backstory" class="backstory-box">
+                        Born from the mystical blending of ancient Camelot craftsmanship and the full-moon (lune) cycle, the Camelune is an everyday indulgence.
+                    </div>
+
+                    <div class="spec-accordion">
+                        <div class="accordion-item">
+                            <button class="accordion-trigger" onclick="toggleAccordion(this)">Ingredients & Sourcing Mastery</button>
+                            <div class="accordion-content">
+                                <p id="data-ingredients" style="padding: 1rem 0;">Premium unbleached wheat flour, New Zealand artisan butter, pure cane sugar, yeast, sea salt. Filling: Plant-powered authentic Sicilian pistachio kernel paste, vanilla bean extraction.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-trigger" onclick="toggleAccordion(this)">Nutritional Metrics & Allergens</button>
+                            <div class="accordion-content">
+                                <p id="data-nutrition" style="padding: 1rem 0;">Contains Gluten, Dairy (Dough Base), Tree Nuts (Pistachios). Note: While the filling cream architecture is plant-powered, our traditional pastry dough relies heavily on real premium butter.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button class="accordion-trigger" onclick="toggleAccordion(this)">New Zealand Stockists & Distribution</button>
+                            <div class="accordion-content">
+                                <p style="padding: 1rem 0;">Distributed via specialized cold-chain freight networks to protect internal lamination. Available in premium grocery chains, boutique grocers, and partner artisan cafés nationwide across NZ.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Atelier Avalon Ltd. Crafted to elevate ordinary mornings into everyday indulgence.</p>
+        <p class="tags">#AtelierAvalon &nbsp;&nbsp; #CameluneCrush</p>
+    </footer>
+
+    <script>
+        // Data Registry mapping structural copy specs perfectly
+        const productRegistry = {
+            teal: {
+                name: "Camelune Pistache Crème",
+                tagline: "Plant-Powered Croissant with Pistachio Cream",
+                backstory: "Born from the mystical blending of ancient Camelot craftsmanship and the full-moon (lune) cycle, the Camelune is an everyday indulgence.",
+                ingredients: "Premium unbleached wheat flour, New Zealand artisan butter, pure cane sugar, yeast, sea salt. Filling: Plant-powered authentic Sicilian pistachio kernel paste, pure vanilla bean extraction.",
+                nutrition: "Contains Gluten, Dairy (Dough Base), Tree Nuts (Pistachios). Note: While the filling cream architecture is uniquely plant-powered, our traditional pastry dough relies heavily on premium real butter for authentic lamination structural crunch.",
+                boxClass: "image-context-teal"
+            },
+            plum: {
+                name: "Camelune Chocolat Noir",
+                tagline: "Rich Pain au Chocolat with Dark Chocolate and Sea Salt",
+                backstory: "Legends tell of the Camelune, a crescent pastry infused with rare sea salt, crafted under a new moon to elevate ordinary pain au chocolat.",
+                ingredients: "Premium unbleached wheat flour, New Zealand artisan butter, dark chocolate batons (70% cocoa solids), pure cane sugar, sea salt flakes, yeast.",
+                nutrition: "Contains Gluten, Dairy, Soy Lecithin (in dark chocolate). Crafted inside a facility handling egg and tree nut profiles. Pure foodie heaven engineered for broad premium appeal.",
+                boxClass: "image-context-plum"
+            },
+            pink: {
+                name: "Camelune Matcha Lune",
+                tagline: "Matcha Cream-Filled Croissant with White Chocolate Drizzle",
+                backstory: "Once served only to the elite, the Matcha Lune is a rare delicacy. Now a limited-edition drop for café-culture at home.",
+                ingredients: "Premium unbleached wheat flour, New Zealand artisan butter, pure cane sugar, organic stone-ground Japanese matcha powder, white chocolate drizzle base (cocoa butter, milk solids).",
+                nutrition: "Contains Gluten, Dairy. Viral marketing product built explicitly for trend-hunting café culture enthusiasts looking for premium culinary craftsmanship.",
+                boxClass: "image-context-pink"
+            }
+        };
+
+        // Router Functionality
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
+            document.querySelectorAll('nav ul li').forEach(nav => nav.classList.remove('active'));
+            
+            document.getElementById(`view-${pageId}`).classList.add('active');
+            document.getElementById(`nav-${pageId}`).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Bridge function linking landing to product detail states
+        function navigateToProduct(flavorKey) {
+            switchPage('product');
+            updateProductState(flavorKey);
+        }
+
+        // Dynamic State Refresher Engine
+        function updateProductState(flavorKey) {
+            const data = productRegistry[flavorKey];
+            if (!data) return;
+
+            // Update Control Switch buttons
+            document.querySelectorAll('.switch-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.getAttribute('data-flavor') === flavorKey) btn.classList.add('active');
+            });
+
+            // Dom updates
+            document.getElementById('product-name').innerText = data.name;
+            document.getElementById('product-tagline').innerText = data.tagline;
+            document.getElementById('product-backstory').innerText = data.backstory;
+            document.getElementById('data-ingredients').innerText = data.ingredients;
+            document.getElementById('data-nutrition').innerText = data.nutrition;
+
+            // Box graphic mapping class re-assignment
+            const boxArt = document.getElementById('box-artwork');
+            boxArt.className = "mock-box-art " + data.boxClass;
+            document.getElementById('box-title').innerText = data.name;
+            document.getElementById('box-desc').innerText = data.tagline;
+            
+            // Set accent colors dynamically for text headers
+            const root = document.documentElement;
+            if(flavorKey === 'teal') document.getElementById('product-name').style.color = 'var(--accent-teal)';
+            if(flavorKey === 'plum') document.getElementById('product-name').style.color = 'var(--accent-plum)';
+            if(flavorKey === 'pink') document.getElementById('product-name').style.color = 'var(--accent-pink)';
+        }
+
+        // UI Component Mechanics
+        function toggleAccordion(element) {
+            const item = element.parentElement;
+            const content = element.nextElementSibling;
+            const isOpen = item.classList.contains('open');
+            
+            // Collapse others
+            document.querySelectorAll('.accordion-item').forEach(el => {
+                el.classList.remove('open');
+                el.querySelector('.accordion-content').style.maxHeight = null;
+            });
+
+            if (!isOpen) {
+                item.classList.add('open');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+    </script>
+</body>
+</html>
